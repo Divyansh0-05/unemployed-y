@@ -1,0 +1,94 @@
+"use client";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+function usePost(kind, done) {
+  const router = useRouter();
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, ...Object.fromEntries(new FormData(form)) }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
+      form.reset();
+      router.refresh();
+      done?.();
+    } catch (err) {
+      setMsg(err.message || "Couldn't post. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { submit, msg, busy };
+}
+
+const Trap = () => <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />;
+
+export function Why({ posts }) {
+  const { submit, msg, busy } = usePost("why");
+  return (
+    <section className="panel glass why">
+      <h2>Why unemployed?</h2>
+      <ul className="feed">
+        {posts.length === 0 && <li className="empty">No excuses yet. Yours can be the first.</li>}
+        {posts.map((p) => (
+          <li key={p.id} className="bubble"><b>{p.name}</b>{p.body}</li>
+        ))}
+      </ul>
+      <form onSubmit={submit}>
+        <input name="name" placeholder="Name (optional)" maxLength={40} aria-label="Name" />
+        <textarea name="body" placeholder="Be honest. Or funny." maxLength={280} rows={2} required aria-label="Why are you unemployed?" />
+        <Trap />
+        <button className="btn" disabled={busy}>{busy ? "Posting" : "Post my reason"}</button>
+        {msg && <p role="alert">{msg}</p>}
+      </form>
+    </section>
+  );
+}
+
+export function Wall({ posts, children }) {
+  const dialog = useRef(null);
+  const { submit, msg, busy } = usePost("wall", () => dialog.current.close());
+  return (
+    <section className="wall glass">
+      <header>
+        <h2>Still unemployed, still building</h2>
+        <div className="actions">
+          <button className="btn ghost" onClick={() => dialog.current.showModal()}>Add yours</button>
+          {children}
+        </div>
+      </header>
+      <ul className="cards">
+        {posts.length === 0 && <li className="empty">Show your skills, project or startup here.</li>}
+        {posts.map((p) => (
+          <li key={p.id} className="card">
+            <b>{p.name}</b>
+            <p>{p.body}</p>
+            {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">{p.link.replace(/^https?:\/\//, "")}</a>}
+          </li>
+        ))}
+      </ul>
+      <dialog ref={dialog} className="sheet">
+        <h2>Show what you can do</h2>
+        <form onSubmit={submit}>
+          <input name="name" placeholder="Name (optional)" maxLength={40} aria-label="Name" />
+          <textarea name="body" placeholder="I can do ___. I built ___." maxLength={280} rows={4} required aria-label="Your skills or project" />
+          <input name="link" placeholder="Link (optional)" maxLength={200} aria-label="Link" />
+          <Trap />
+          <button className="btn" disabled={busy}>{busy ? "Posting" : "Post it"}</button>
+          <button type="button" className="btn ghost" onClick={() => dialog.current.close()}>Close</button>
+          {msg && <p role="alert">{msg}</p>}
+        </form>
+      </dialog>
+    </section>
+  );
+}
