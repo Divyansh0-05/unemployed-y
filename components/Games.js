@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Runner from "./Runner";
 
 const W = 360, H = 480;
 const rand = (a, b) => a + Math.random() * (b - a);
 const GAMES = {
   catch: { name: "Catch the offer", how: "Drag or use arrow keys. Catch offers, dodge rejections.", unit: "offers" },
   pop: { name: "Pop the rejections", how: "Tap every rejection before the 30 seconds run out.", unit: "popped" },
+  run: { name: "Ghost the recruiter", how: "", unit: "m" },
 };
 
 function mail(x, m) {
@@ -27,6 +29,7 @@ export default function Games() {
 
   useEffect(() => {
     try { setBest(+localStorage.getItem(`best-${game}`) || 0); } catch {}
+    if (game === "run") return;
     const c = canvas.current, x = c.getContext("2d");
     x.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
     x.clearRect(0, 0, W, H);
@@ -121,8 +124,9 @@ export default function Games() {
             <button key={id} className={`btn ${id === game ? "" : "ghost"}`} onClick={() => pick(id)}>{v.name}</button>
           ))}
         </div>
-        <p className="hud"><span>{hud.score} {g.unit}</span><span>{hud.extra}</span><span>Best {best}</span></p>
-        <div className="stage">
+        {game === "run" && <Runner />}
+        <p className="hud" style={game === "run" ? { display: "none" } : undefined}><span>{hud.score} {g.unit}</span><span>{hud.extra}</span><span>Best {best}</span></p>
+        <div className="stage" style={game === "run" ? { display: "none" } : undefined}>
           <canvas ref={canvas} width={W * 2} height={H * 2} />
           {(!run || hud.over) && (
             <div className="overlay">

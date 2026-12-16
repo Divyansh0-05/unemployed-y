@@ -1,5 +1,6 @@
 import Scene from "@/components/Scene";
 import Cursor from "@/components/Cursor";
+import NekoPet from "@/components/NekoPet";
 import Counter from "@/components/Counter";
 import ThemeToggle from "@/components/ThemeToggle";
 import Tabs from "@/components/Tabs";
@@ -21,6 +22,7 @@ export default async function Home() {
     <>
       <Scene />
       <Cursor />
+      <NekoPet />
       <main>
         <div className="top">
           <h1>Unemployed on Earth</h1>

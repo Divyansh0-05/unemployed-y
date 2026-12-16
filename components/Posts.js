@@ -31,6 +31,13 @@ function usePost(kind, done) {
   return { submit, msg, busy };
 }
 
+const Who = ({ name }) => (
+  <b className="who">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" /></svg>
+    {name === "anonymous human" ? "some berozgaar" : name}
+  </b>
+);
+
 const Trap = () => <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />;
 
 export function Why({ posts }) {
@@ -41,7 +48,7 @@ export function Why({ posts }) {
       <ul className="feed">
         {posts.length === 0 && <li className="empty">No excuses yet. Yours can be the first.</li>}
         {posts.map((p) => (
-          <li key={p.id} className="bubble"><b>{p.name}</b>{p.body}</li>
+          <li key={p.id} className="bubble"><Who name={p.name} />{p.body}</li>
         ))}
       </ul>
       <form onSubmit={submit}>
@@ -71,7 +78,7 @@ export function Wall({ posts, children }) {
         {posts.length === 0 && <li className="empty">Show your skills, project or startup here.</li>}
         {posts.map((p) => (
           <li key={p.id} className="card">
-            <b>{p.name}</b>
+            <Who name={p.name} />
             <p>{p.body}</p>
             {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer nofollow ugc">{p.link.replace(/^https?:\/\//, "")}</a>}
           </li>

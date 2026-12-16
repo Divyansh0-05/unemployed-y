@@ -10,7 +10,7 @@ export async function POST(req) {
   if (data.website) return Response.json({ ok: true }); // honeypot: bots fill this
 
   const kind = data.kind === "wall" ? "wall" : "why";
-  const name = clean(data.name, 40) || "anonymous human";
+  const name = clean(data.name, 40) || "the <del>un</del>employed";
   const body = clean(data.body, 280);
   let link = clean(data.link, 200) || null;
   if (!body) return fail("Write something first.");
