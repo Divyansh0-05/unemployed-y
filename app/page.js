@@ -4,20 +4,32 @@ import NekoPet from "@/components/NekoPet";
 import Counter from "@/components/Counter";
 import ThemeToggle from "@/components/ThemeToggle";
 import Tabs from "@/components/Tabs";
+import Jobs from "@/components/Jobs";
+import Left from "@/components/Left";
 import Games from "@/components/Games";
-import { Why, Wall } from "@/components/Posts";
-import { listPosts, checkinCount } from "@/lib/db";
-import { latestJobs } from "@/lib/jobs";
+import { Wall } from "@/components/Posts";
+import { listPosts, checkinCount, listSpots} from "@/lib/db";
+import { jobsFor, ROLES } from "@/lib/jobs";
+import Spotlight from "@/components/Spotlight";
 
 export const dynamic = "force-dynamic";
 
-const ago = (t) => {
-  const d = Math.floor((Date.now() / 1000 - t) / 86400);
-  return d < 1 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
-};
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const has = sp?.m !== undefined;
+  const m = Math.max(0, Math.min(5000, Math.floor(+sp?.m) || 0));
+  const image = `/api/og${has ? `?m=${m}` : ""}`;
+  const title = has ? `I ran ${m} m away from recruiters` : "Unemployed on Earth";
+  const description = has ? "Can you beat my score? Ghost the recruiter on Unemployed on Earth." : "See who dropped by, say why, show what you can build, play while you wait.";
+  return {
+    title, description,
+    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
 
 export default async function Home() {
-  const [why, wall, count, jobs] = await Promise.all([listPosts("why"), listPosts("wall"), checkinCount(), latestJobs()]);
+  const [why, earn, wall, count, jobs, spots] = await Promise.all([listPosts("why"), listPosts("earn"), listPosts("wall"), checkinCount(), jobsFor(ROLES[0].id), listSpots()]);
   return (
     <>
       <Scene />
@@ -26,25 +38,17 @@ export default async function Home() {
       <main>
         <div className="top">
           <h1>Unemployed on Earth</h1>
+
           <Counter initial={count} />
           <ThemeToggle />
         </div>
         <Tabs />
-        <Why posts={why} />
-        <Wall posts={wall}><Games /></Wall>
-        <aside className="panel glass jobs">
-          <h2>10 startups hiring</h2>
-          <ol className="feed">
-            {jobs.map((j) => (
-              <li key={j.id}>
-                <a href={j.url} target="_blank" rel="noopener noreferrer">{j.title}</a>
-                <small>{ago(j.time)}</small>
-              </li>
-            ))}
-            {jobs.length === 0 && <li className="empty">The job list didn't load. Refresh in a minute.</li>}
-          </ol>
-          <small>Latest Y Combinator job posts on Hacker News</small>
-        </aside>
+        <Left why={why} earn={earn} />
+        <div className="center">
+          <Spotlight items={spots} />
+          <Wall posts={wall}><Games /></Wall>
+        </div>
+        <Jobs roles={ROLES.map(({ id, label }) => ({ id, label }))} first={jobs} />
       </main>
     </>
   );

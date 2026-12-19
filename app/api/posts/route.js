@@ -9,8 +9,8 @@ export async function POST(req) {
   if (!data) return fail("Bad request");
   if (data.website) return Response.json({ ok: true }); // honeypot: bots fill this
 
-  const kind = data.kind === "wall" ? "wall" : "why";
-  const name = clean(data.name, 40) || "the <del>un</del>employed";
+  const kind = ["wall", "earn"].includes(data.kind) ? data.kind : "why";
+  const name = clean(data.name, 40) || "the unemployed";
   const body = clean(data.body, 280);
   let link = clean(data.link, 200) || null;
   if (!body) return fail("Write something first.");
@@ -23,6 +23,6 @@ export async function POST(req) {
   const ip_hash = createHash("sha256").update(ip + (process.env.IP_SALT || "")).digest("hex");
   if ((await recentCount(ip_hash)) >= 3) return fail("Slow down. Try again in 10 minutes.", 429);
 
-  await addPost({ kind, name, body, link: kind === "wall" ? link : null, ip_hash });
+  await addPost({ kind, name, body, link: kind !== "why" ? link : null, ip_hash });
   return Response.json({ ok: true });
 }

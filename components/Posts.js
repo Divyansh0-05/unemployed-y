@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-function usePost(kind, done) {
+export function usePost(kind, done) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,20 +31,19 @@ function usePost(kind, done) {
   return { submit, msg, busy };
 }
 
-const Who = ({ name }) => (
+export const Who = ({ name }) => (
   <b className="who">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" /></svg>
-    {name === "anonymous human" ? "some berozgaar" : name}
+    {name === "the unemployed" || name === "anonymous human" || name === "the <del>un</del>employed" ? <>the <del>un</del>employed</> : name}
   </b>
 );
 
-const Trap = () => <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />;
+export const Trap = () => <input name="website" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />;
 
-export function Why({ posts }) {
+export function WhyBody({ posts }) {
   const { submit, msg, busy } = usePost("why");
   return (
-    <section className="panel glass why">
-      <h2>Why unemployed?</h2>
+    <>
       <ul className="feed">
         {posts.length === 0 && <li className="empty">No excuses yet. Yours can be the first.</li>}
         {posts.map((p) => (
@@ -58,11 +57,11 @@ export function Why({ posts }) {
         <button className="btn" disabled={busy}>{busy ? "Posting" : "Post my reason"}</button>
         {msg && <p role="alert">{msg}</p>}
       </form>
-    </section>
+    </>
   );
 }
 
-export function Wall({ posts, children }) {
+export function Wall({ posts, children, strip }) {
   const dialog = useRef(null);
   const { submit, msg, busy } = usePost("wall", () => dialog.current.close());
   return (
@@ -72,6 +71,7 @@ export function Wall({ posts, children }) {
         <div className="actions">
           <button className="btn ghost" onClick={() => dialog.current.showModal()}>Add yours</button>
           {children}
+          {strip}
         </div>
       </header>
       <ul className="cards">
